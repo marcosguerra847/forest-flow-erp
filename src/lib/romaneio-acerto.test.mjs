@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lerValorMonetario, obterAcertoRomaneio } from "./romaneio-acerto.ts";
+import { calcularPrecoFinalComCredito, lerValorMonetario, obterAcertoRomaneio } from "./romaneio-acerto.ts";
+
+test("o sistema debita somente o crédito informado e calcula o preço final", () => {
+  assert.equal(calcularPrecoFinalComCredito(1000, 200), 800);
+  assert.equal(calcularPrecoFinalComCredito(1234.56, 234.56), 1000);
+  assert.equal(calcularPrecoFinalComCredito(1000, 0), 1000);
+});
+
+test("o crédito não pode ser negativo nem maior que o valor total", () => {
+  assert.ok(Number.isNaN(calcularPrecoFinalComCredito(1000, -1)));
+  assert.ok(Number.isNaN(calcularPrecoFinalComCredito(1000, 1000.01)));
+  assert.equal(calcularPrecoFinalComCredito(1000, 1000), 0);
+});
 
 test("preço final e crédito aceitam vírgula e separador de milhar", () => {
   assert.equal(lerValorMonetario("8.000,00"), 8000);
@@ -20,7 +32,7 @@ test("romaneio sem a opção ativada não mostra preço final nem crédito", () 
   }), null);
 });
 
-test("romaneio com a opção mostra o preço final digitado e o crédito debitado", () => {
+test("romaneio com a opção mostra o preço final calculado e o crédito debitado", () => {
   assert.deepEqual(obterAcertoRomaneio({
     exibir_acerto_financeiro: true,
     preco_final: 8000,

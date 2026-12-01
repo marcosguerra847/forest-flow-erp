@@ -20,6 +20,27 @@ export function lerValorMonetario(valor: string): number {
   return Number(normalizado);
 }
 
+/** Debita o crédito do valor total e devolve o preço final em reais. */
+export function calcularPrecoFinalComCredito(
+  valorTotal: number,
+  creditoDebitado: number,
+): number {
+  const total = Number(valorTotal);
+  const credito = Number(creditoDebitado);
+
+  if (
+    !Number.isFinite(total) ||
+    !Number.isFinite(credito) ||
+    total < 0 ||
+    credito < 0 ||
+    credito > total
+  ) {
+    return Number.NaN;
+  }
+
+  return Number((total - credito).toFixed(2));
+}
+
 /**
  * O acerto é estritamente opcional: romaneios sem a opção ativada não expõem
  * preço final nem crédito, mesmo que existam valores antigos preenchidos.

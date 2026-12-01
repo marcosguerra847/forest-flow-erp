@@ -37,7 +37,11 @@ import { Switch } from "@/components/ui/switch";
 import { estadoExpedicao } from "@/lib/romaneio-status";
 import { calcM3Cilindrico, ehCilindrica } from "@/lib/volume-cilindrico";
 import { contarPacotesProntos } from "@/lib/romaneio-contagem";
-import { lerValorMonetario, obterAcertoRomaneio } from "@/lib/romaneio-acerto";
+import {
+  calcularPrecoFinalComCredito,
+  lerValorMonetario,
+  obterAcertoRomaneio,
+} from "@/lib/romaneio-acerto";
 import { descricaoProdutoEtiqueta } from "@/lib/nota-produto";
 import {
   filtrarPorData,
@@ -822,9 +826,6 @@ function RomaneioForm({
   const [exibirAcerto, setExibirAcerto] = useState(
     pacote?.exibir_acerto_financeiro ?? false,
   );
-  const [precoFinal, setPrecoFinal] = useState(
-    pacote?.preco_final == null ? "" : String(pacote.preco_final).replace(".", ","),
-  );
   const [creditoDebitado, setCreditoDebitado] = useState(
     pacote?.credito_debitado == null ? "" : String(pacote.credito_debitado).replace(".", ","),
   );
@@ -953,8 +954,11 @@ function RomaneioForm({
     (tipo === "cavaco" || tipo === "po_serra")
       ? num(quantidadeCavaco) * num(precoCavaco)
       : calculados.reduce((s, i) => s + i.valor, 0);
-  const valorPrecoFinal = lerValorMonetario(precoFinal);
   const valorCreditoDebitado = lerValorMonetario(creditoDebitado);
+  const valorPrecoFinal = calcularPrecoFinalComCredito(
+    Number(totalValor.toFixed(2)),
+    valorCreditoDebitado,
+  );
 
   const atualizaItem = (
     index: number,
@@ -1025,17 +1029,15 @@ function RomaneioForm({
       }
     }
 
-    if (exibirAcerto && !precoFinal.trim()) {
-      return toast.error("Informe o preço final ou desative o acerto do romaneio");
-    }
-
     if (exibirAcerto && (
-      !Number.isFinite(valorPrecoFinal) ||
       !Number.isFinite(valorCreditoDebitado) ||
-      valorPrecoFinal < 0 ||
       valorCreditoDebitado < 0
     )) {
-      return toast.error("Informe valores válidos e não negativos para o preço final e o crédito");
+      return toast.error("Informe um crédito válido e não negativo");
+    }
+
+    if (exibirAcerto && !Number.isFinite(valorPrecoFinal)) {
+      return toast.error("O crédito não pode ser maior que o valor total da carga");
     }
 
     setSaving(true);
@@ -1602,7 +1604,7 @@ function RomaneioForm({
         <div className="sm:col-span-2 space-y-4 rounded-lg border border-border bg-muted/20 p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
-              <Label htmlFor="romaneio-exibir-acerto">Mostrar preço final e crédito no romaneio</Label>
+              <Label htmlFor="romaneio-exibir-acerto">Debitar crédito do cliente no romaneio</Label>
               <p className="text-xs text-muted-foreground">
                 Opcional. Sem ativar, a nota e o QR continuam exatamente como antes.
               </p>
@@ -1617,7 +1619,7 @@ function RomaneioForm({
           {exibirAcerto && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="romaneio-credito-debitado">Crédito debitado do cliente (R$)</Label>
+                <Label htmlFor="romaneio-credito-debitado">Crédito do cliente (R$)</Label>
                 <Input
                   id="romaneio-credito-debitado"
                   inputMode="decimal"
@@ -1627,17 +1629,17 @@ function RomaneioForm({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="romaneio-preco-final">Preço final após o crédito (R$)</Label>
+                <Label htmlFor="romaneio-preco-final">Preço final calculado automaticamente</Label>
                 <Input
                   id="romaneio-preco-final"
-                  inputMode="decimal"
-                  value={precoFinal}
-                  onChange={(e) => setPrecoFinal(e.target.value)}
-                  placeholder="0,00"
+                  value={Number.isFinite(valorPrecoFinal) ? moeda(valorPrecoFinal) : "—"}
+                  readOnly
+                  className="bg-muted font-semibold"
+                  aria-live="polite"
                 />
               </div>
               <p className="text-xs text-muted-foreground sm:col-span-2">
-                O valor original da carga continua guardado. Digite o preço final já com o crédito descontado.
+                Informe apenas o crédito. O sistema debita esse valor do total da carga e calcula o preço final sozinho.
               </p>
             </div>
           )}
