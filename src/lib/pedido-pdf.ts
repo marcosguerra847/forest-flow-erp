@@ -6,7 +6,6 @@ import { numeroPedido } from "./pedido-calculo.ts";
 import { prepararPedidoDocumento, situacoesPedido, type PedidoDocumento, type ClienteDocumento } from "./pedido-documento.ts";
 
 const numero = (v: number, casas = 3) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
-const moeda = (v: number) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const data = (v: string | null) => v ? new Date(`${v.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR") : "Não informada";
 
 export async function gerarPedidoPdf(pedido: PedidoDocumento, cliente: ClienteDocumento | null, imprimir = false, janela: Window | null = null) {
@@ -61,17 +60,17 @@ export async function gerarPedidoPdf(pedido: PedidoDocumento, cliente: ClienteDo
   y += 3;
 
   const unidade = pedido.unidade_venda === "ton" ? "t" : "m³";
-  const head = dados.granel ? [["Produto", "Quantidade", "Preço unitário", "Total"]]
-    : dados.legado ? [["Produto / Descrição", "Itens", "Total"]]
-    : [["Produto", tituloMedidas(cilindrica), "Pacotes", "Peças/pac.", "Peças", "m³", "Preço/m³", "Total"]];
-  const body = dados.granel ? [[pedido.descricao || tipos[pedido.tipo_carga] || "—", `${numero(pedido.quantidade_venda)} ${unidade}`, moeda(pedido.valor_unitario), moeda(dados.valor)]]
-    : dados.legado ? [[pedido.descricao || "—", numero(pedido.qtd_itens, 0), moeda(dados.valor)]]
-    : dados.produtos.map(p => [p.descricao, medidasProduto(numeroPedido(p.comprimento_m), numeroPedido(p.espessura_m), numeroPedido(p.largura_m), cilindrica, "x"), numero(p.pacotes, 0), numero(numeroPedido(p.pecas_por_pacote), 0), numero(p.pecas, 0), numero(p.volume, 5), moeda(numeroPedido(p.valor_unitario)), moeda(p.valor)]);
+  const head = dados.granel ? [["Produto", "Quantidade"]]
+    : dados.legado ? [["Produto / Descrição", "Itens"]]
+    : [["Produto", tituloMedidas(cilindrica), "Pacotes", "Peças/pac.", "Peças", "m³"]];
+  const body = dados.granel ? [[pedido.descricao || tipos[pedido.tipo_carga] || "—", `${numero(pedido.quantidade_venda)} ${unidade}`]]
+    : dados.legado ? [[pedido.descricao || "—", numero(pedido.qtd_itens, 0)]]
+    : dados.produtos.map(p => [p.descricao, medidasProduto(numeroPedido(p.comprimento_m), numeroPedido(p.espessura_m), numeroPedido(p.largura_m), cilindrica, "x"), numero(p.pacotes, 0), numero(numeroPedido(p.pecas_por_pacote), 0), numero(p.pecas, 0), numero(p.volume, 5)]);
   autoTable(doc, {
     startY: y, head, body, margin: { left: 14, right: 14, top: 40, bottom: 22 },
     headStyles: { fillColor: [46, 82, 51], textColor: 255 },
     styles: { fontSize: dados.granel || dados.legado ? 9 : 7, cellPadding: 2, overflow: "linebreak" },
-    ...(dados.granel || dados.legado ? {} : { columnStyles: { 0: { cellWidth: 34 }, 1: { cellWidth: 35 } } }),
+    ...(dados.granel || dados.legado ? {} : { columnStyles: { 0: { cellWidth: 50 }, 1: { cellWidth: 45 } } }),
     willDrawPage: () => { if (doc.getNumberOfPages() > 1) cabecalho(); },
   });
   const tabela = doc as unknown as { lastAutoTable?: { finalY: number } };
@@ -79,14 +78,11 @@ export async function gerarPedidoPdf(pedido: PedidoDocumento, cliente: ClienteDo
   linha("RESUMO DO PEDIDO", true);
   if (!dados.granel) linha(`Pacotes: ${numero(dados.pacotes, 0)}   |   Peças: ${numero(dados.pecas, 0)}   |   Volume: ${numero(dados.volume, 5)} m³`);
   else linha(`Quantidade de venda: ${numero(pedido.quantidade_venda)} ${unidade}`);
-  linha(`VALOR TOTAL: ${moeda(dados.valor)}`, true);
-  const pagamento = { pago: "Pago", pendente: "Pendente", permuta: "Permuta" } as Record<string, string>;
-  linha(`Forma de pagamento: ${pedido.pagamento || "Não informada"}   |   Situação: ${pagamento[pedido.situacao_pagamento] ?? pedido.situacao_pagamento}`);
   if (pedido.observacoes) { y += 4; linha("OBSERVAÇÕES", true); linha(pedido.observacoes); }
   if (y + 30 > 274) { doc.addPage(); cabecalho(); y = 42; }
   y += 20;
-  doc.setDrawColor(100).line(20, y, 90, y).line(120, y, 190, y);
-  doc.setFont("helvetica", "normal").setFontSize(8).text("Fazenda Bela Vista", 55, y + 5, { align: "center" }).text("Cliente — assinatura", 155, y + 5, { align: "center" });
+  doc.setDrawColor(100).line(70, y, 140, y);
+  doc.setFont("helvetica", "normal").setFontSize(8).text("Fazenda Bela Vista", 105, y + 5, { align: "center" });
   const paginas = doc.getNumberOfPages();
   for (let pagina = 1; pagina <= paginas; pagina++) {
     doc.setPage(pagina);
