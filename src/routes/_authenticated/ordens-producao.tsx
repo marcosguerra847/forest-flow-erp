@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogT
 import { Factory, Plus, Gauge, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { proximoCodigo } from "@/lib/codigo";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 
 type OP = {
   id: string; codigo: string; lote_patio_id: string;
@@ -158,7 +159,7 @@ function ApontamentoDialog({ op, onClose, onDone }: { op: OP; onClose: () => voi
 
   const save = useMutation({
     mutationFn: async () => {
-      const payload: Partial<OP> = {
+      const payload: TablesUpdate<"ordens_producao"> = {
         volume_produzido_m3: Number(produzido) || 0,
         volume_perda_m3: Number(perda) || 0,
         observacoes: obs || null,

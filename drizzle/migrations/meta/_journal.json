@@ -57,6 +57,13 @@
       "when": 1795098579152,
       "tag": "0007_create_recibos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796153135309,
+      "tag": "0008_acerto_financeiro_opcional_romaneio",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,7 @@ export const obterPacote = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: p, error } = await supabaseAdmin
       .from("pacotes_expedicao" as never)
-      .select("id,codigo,descricao,cliente_nome,tipo_carga,unidade_venda,quantidade_venda,quantidade_expedida,valor_unitario,valor_total,valor_previsto,forma_pagamento,situacao_pagamento,data_saida_carga,placa_caminhao,espessura_cm,largura_cm,comprimento_m,pecas_por_pacote,qtd_blocos,qtd_pecas,volume_m3,qtd_blocos_expedida,qtd_pecas_expedida,volume_expedido_m3,status,operador_nome,expedido_em,criado_em,observacoes")
+      .select("id,codigo,descricao,cliente_nome,tipo_carga,unidade_venda,quantidade_venda,quantidade_expedida,valor_unitario,valor_total,valor_previsto,exibir_acerto_financeiro,preco_final,credito_debitado,forma_pagamento,situacao_pagamento,data_saida_carga,placa_caminhao,espessura_cm,largura_cm,comprimento_m,pecas_por_pacote,qtd_blocos,qtd_pecas,volume_m3,qtd_blocos_expedida,qtd_pecas_expedida,volume_expedido_m3,status,operador_nome,expedido_em,criado_em,observacoes")
       .eq("codigo", data.codigo.toUpperCase())
       .eq("token", data.token)
       .maybeSingle();

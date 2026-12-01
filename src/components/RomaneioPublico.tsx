@@ -3,6 +3,7 @@ import { FileDown, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { gerarNotaPacote, type PacoteNota } from "@/lib/nota-expedicao";
 import { medidasProduto } from "@/lib/medidas-romaneio";
+import { obterAcertoRomaneio } from "@/lib/romaneio-acerto";
 
 const numero = (v: number | null | undefined, casas = 3) => Number(v ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: casas });
 const moeda = (v: number | null | undefined) => Number(v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -20,6 +21,7 @@ export function RomaneioPublico({ pacote: p, link }: { pacote: PacoteNota; link:
     finally { setBusy(false); }
   };
   const cavaco = (p.tipo_carga === "cavaco" || p.tipo_carga === "po_serra");
+  const acerto = obterAcertoRomaneio(p);
   return <section className="space-y-4 border-y border-border py-5">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="font-display text-xl font-semibold">Nota de carga / Romaneio</h1><p className="font-mono text-sm text-primary">{p.codigo}</p></div>
@@ -47,6 +49,10 @@ export function RomaneioPublico({ pacote: p, link }: { pacote: PacoteNota; link:
     <div className="space-y-2 text-sm">
       {!cavaco && <p>{numero(p.qtd_blocos, 0)} pacotes · {numero(p.qtd_pecas, 0)} peças · {numero(p.volume_m3, 5)} m³</p>}
       <p className="text-lg font-semibold">Valor total: {moeda(p.valor_previsto ?? p.valor_total)}</p>
+      {acerto && <>
+        <p>Crédito debitado: <strong>- {moeda(acerto.creditoDebitado)}</strong></p>
+        <p className="text-lg font-semibold">Preço final: {moeda(acerto.precoFinal)}</p>
+      </>}
       <p>Forma de pagamento: {formas[p.forma_pagamento ?? ""] ?? "Não informado"}</p>
       <p>Situação do pagamento: {p.situacao_pagamento === "pago" ? "Pago" : p.situacao_pagamento === "permuta" ? "Permuta" : "Pendente"}</p>
       {p.observacoes && <p className="whitespace-pre-wrap break-words">Observações: {p.observacoes}</p>}

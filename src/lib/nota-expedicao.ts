@@ -6,6 +6,7 @@ import { calcM3Cilindrico } from "@/lib/volume-cilindrico";
 import logoAsset from "@/assets/logo-bela-vista.png.asset.json";
 import { selecionarProdutoRomaneio } from "@/lib/nota-produto";
 import { medidasProduto, tituloMedidas } from "@/lib/medidas-romaneio";
+import { obterAcertoRomaneio } from "@/lib/romaneio-acerto";
 
 export type ItemRomaneioNota = {
   id?: string;
@@ -43,6 +44,9 @@ export type PacoteNota = {
   valor_unitario?: number | null;
   valor_total?: number | null;
   valor_previsto?: number | null;
+  exibir_acerto_financeiro?: boolean | null;
+  preco_final?: number | null;
+  credito_debitado?: number | null;
   forma_pagamento?: string | null;
   situacao_pagamento?: string | null;
   itens?: ItemRomaneioNota[];
@@ -537,7 +541,8 @@ export async function gerarNotaPacote(
 
   y += 3;
 
-  if (y + 65 > H - 25) {
+  const acerto = obterAcertoRomaneio(p);
+  if (y + (acerto ? 85 : 65) > H - 25) {
     doc.addPage();
     y = 18;
   }
@@ -584,6 +589,20 @@ export async function gerarNotaPacote(
       14,
       y
     );
+
+  if (acerto) {
+    y += 8;
+    doc
+      .setFont("helvetica", "normal")
+      .setFontSize(10)
+      .text(`Crédito debitado: - ${brl(acerto.creditoDebitado)}`, 14, y);
+
+    y += 8;
+    doc
+      .setFont("helvetica", "bold")
+      .setFontSize(12)
+      .text(`PREÇO FINAL: ${brl(acerto.precoFinal)}`, 14, y);
+  }
 
   y += 8;
 

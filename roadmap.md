@@ -22,3 +22,4 @@
 - [x] Emitir recibos financeiros em PDF e impressão, com dados do pagamento e vias para cliente e fazenda.
 - [x] Adicionar a aba Recibos no Financeiro para emitir recibos avulsos, sem depender de contas ou lançamentos.
 - [x] Manter as medidas do romaneio em metros, preservando o zero final (0,10 m) na nota, etiqueta e QR, sem alterar os cálculos.
+- [x] Adicionar preço final e crédito debitado opcionais a todos os romaneios, sem mudar os romaneios que não ativarem a opção.

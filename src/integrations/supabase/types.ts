@@ -24,6 +24,7 @@ export type Database = {
           tabela: string
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           criado_em?: string
@@ -65,6 +66,7 @@ export type Database = {
           status: Database["public"]["Enums"]["carga_status"]
           volume_carregado_m3: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           codigo: string
@@ -123,6 +125,7 @@ export type Database = {
           nome: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           criado_em?: string
@@ -156,6 +159,7 @@ export type Database = {
           telefone: string | null
           uf: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -196,6 +200,7 @@ export type Database = {
           prefixo: string
           ultimo: number
         }
+        ComputedFields: never
         Insert: {
           ano: number
           prefixo: string
@@ -221,6 +226,7 @@ export type Database = {
           saldo_inicial: number
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           agencia?: string | null
           ativo?: boolean
@@ -266,6 +272,7 @@ export type Database = {
           valor: number
           vencimento: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           categoria?: string | null
@@ -347,6 +354,7 @@ export type Database = {
           status: Database["public"]["Enums"]["divergencia_status"]
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           carga_id?: string | null
           codigo: string
@@ -399,6 +407,7 @@ export type Database = {
           usuario_id: string | null
           usuario_nome: string | null
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           criado_em?: string
@@ -445,6 +454,7 @@ export type Database = {
           proprietario: string | null
           status: Database["public"]["Enums"]["fazenda_status"]
         }
+        ComputedFields: never
         Insert: {
           area_ha?: number
           atualizado_em?: string
@@ -490,10 +500,11 @@ export type Database = {
           talhao_id: string
           volume_arvore_m3: number | null
         }
+        ComputedFields: never
         Insert: {
           altura_media_m?: number | null
           area_m2: number
-          arvores_por_ha?: number | null
+          arvores_por_ha?: never
           criado_em?: string
           dap_medio_cm?: number | null
           data?: string
@@ -504,12 +515,12 @@ export type Database = {
           qtd_arvores: number
           responsavel_id?: string | null
           talhao_id: string
-          volume_arvore_m3?: number | null
+          volume_arvore_m3?: never
         }
         Update: {
           altura_media_m?: number | null
           area_m2?: number
-          arvores_por_ha?: number | null
+          arvores_por_ha?: never
           criado_em?: string
           dap_medio_cm?: number | null
           data?: string
@@ -520,7 +531,7 @@ export type Database = {
           qtd_arvores?: number
           responsavel_id?: string | null
           talhao_id?: string
-          volume_arvore_m3?: number | null
+          volume_arvore_m3?: never
         }
         Relationships: [
           {
@@ -548,6 +559,7 @@ export type Database = {
           valor_unitario: number
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           comprimento_m?: number
           criado_em?: string
@@ -604,6 +616,7 @@ export type Database = {
           talhao_id: string | null
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           carga_id?: string | null
@@ -663,6 +676,7 @@ export type Database = {
           tipo: string
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           destino?: string | null
@@ -712,6 +726,7 @@ export type Database = {
           tipo: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           categoria?: string | null
@@ -793,6 +808,7 @@ export type Database = {
           valor_ipi: number | null
           xml_url: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           base_icms?: number | null
@@ -882,7 +898,7 @@ export type Database = {
           forma_pagamento: string | null
           frete: number
           id: string
-          itens: Json
+          itens: NonNullable<Json>
           observacoes: string | null
           parcelas: number
           status: string
@@ -891,6 +907,7 @@ export type Database = {
           validade: string | null
           valor_parcela: number
         }
+        ComputedFields: never
         Insert: {
           acrescimo?: number
           assinatura_cliente?: string | null
@@ -907,7 +924,7 @@ export type Database = {
           forma_pagamento?: string | null
           frete?: number
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           observacoes?: string | null
           parcelas?: number
           status?: string
@@ -932,7 +949,7 @@ export type Database = {
           forma_pagamento?: string | null
           frete?: number
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           observacoes?: string | null
           parcelas?: number
           status?: string
@@ -967,6 +984,7 @@ export type Database = {
           volume_colhido_m3: number
           volume_previsto_m3: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           codigo: string
@@ -1024,6 +1042,7 @@ export type Database = {
           volume_perda_m3: number
           volume_produzido_m3: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           codigo: string
@@ -1033,7 +1052,7 @@ export type Database = {
           id?: string
           lote_patio_id: string
           observacoes?: string | null
-          rendimento_pct?: number | null
+          rendimento_pct?: never
           responsavel_id?: string | null
           status?: Database["public"]["Enums"]["op_status"]
           volume_entrada_m3?: number
@@ -1049,7 +1068,7 @@ export type Database = {
           id?: string
           lote_patio_id?: string
           observacoes?: string | null
-          rendimento_pct?: number | null
+          rendimento_pct?: never
           responsavel_id?: string | null
           status?: Database["public"]["Enums"]["op_status"]
           volume_entrada_m3?: number
@@ -1072,10 +1091,12 @@ export type Database = {
           cliente_nome: string | null
           codigo: string
           comprimento_m: number | null
+          credito_debitado: number | null
           criado_em: string
           data_saida_carga: string | null
           descricao: string
           espessura_cm: number | null
+          exibir_acerto_financeiro: boolean
           expedido_em: string | null
           forma_pagamento: string | null
           id: string
@@ -1084,6 +1105,7 @@ export type Database = {
           operador_nome: string | null
           pecas_por_pacote: number | null
           placa_caminhao: string | null
+          preco_final: number | null
           produto_acabado_id: string | null
           qtd_blocos: number
           qtd_blocos_expedida: number | null
@@ -1102,15 +1124,18 @@ export type Database = {
           volume_expedido_m3: number | null
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           cliente_nome?: string | null
           codigo: string
           comprimento_m?: number | null
+          credito_debitado?: number | null
           criado_em?: string
           data_saida_carga?: string | null
           descricao: string
           espessura_cm?: number | null
+          exibir_acerto_financeiro?: boolean
           expedido_em?: string | null
           forma_pagamento?: string | null
           id?: string
@@ -1119,6 +1144,7 @@ export type Database = {
           operador_nome?: string | null
           pecas_por_pacote?: number | null
           placa_caminhao?: string | null
+          preco_final?: number | null
           produto_acabado_id?: string | null
           qtd_blocos?: number
           qtd_blocos_expedida?: number | null
@@ -1142,10 +1168,12 @@ export type Database = {
           cliente_nome?: string | null
           codigo?: string
           comprimento_m?: number | null
+          credito_debitado?: number | null
           criado_em?: string
           data_saida_carga?: string | null
           descricao?: string
           espessura_cm?: number | null
+          exibir_acerto_financeiro?: boolean
           expedido_em?: string | null
           forma_pagamento?: string | null
           id?: string
@@ -1154,6 +1182,7 @@ export type Database = {
           operador_nome?: string | null
           pecas_por_pacote?: number | null
           placa_caminhao?: string | null
+          preco_final?: number | null
           produto_acabado_id?: string | null
           qtd_blocos?: number
           qtd_blocos_expedida?: number | null
@@ -1193,7 +1222,7 @@ export type Database = {
           data_entrega: string | null
           descricao: string | null
           id: string
-          itens: Json
+          itens: NonNullable<Json>
           observacoes: string | null
           pagamento: string | null
           qtd_blocos: number
@@ -1208,6 +1237,7 @@ export type Database = {
           valor_unitario: number
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           cliente_id: string
@@ -1218,7 +1248,7 @@ export type Database = {
           data_entrega?: string | null
           descricao?: string | null
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           observacoes?: string | null
           pagamento?: string | null
           qtd_blocos?: number
@@ -1243,7 +1273,7 @@ export type Database = {
           data_entrega?: string | null
           descricao?: string | null
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           observacoes?: string | null
           pagamento?: string | null
           qtd_blocos?: number
@@ -1280,6 +1310,7 @@ export type Database = {
           status: string
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           criado_em?: string
@@ -1321,6 +1352,7 @@ export type Database = {
           nome: string
           telefone: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
@@ -1345,6 +1377,7 @@ export type Database = {
           criado_em: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           criado_em?: string
@@ -1371,6 +1404,7 @@ export type Database = {
           qtd_toras_recebida: number
           volume_recebido_m3: number
         }
+        ComputedFields: never
         Insert: {
           carga_id: string
           conferente_id?: string | null
@@ -1424,6 +1458,7 @@ export type Database = {
           referencia: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           cliente_documento?: string | null
           cliente_endereco?: string | null
@@ -1482,6 +1517,7 @@ export type Database = {
           status: Database["public"]["Enums"]["talhao_status"]
           volume_estimado_m3: number
         }
+        ComputedFields: never
         Insert: {
           ano_plantio?: number | null
           area_ha?: number
@@ -1539,6 +1575,7 @@ export type Database = {
           valor: number | null
           volume_m3: number
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           comprimento_m: number
@@ -1588,6 +1625,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: string

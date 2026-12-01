@@ -37,6 +37,7 @@ import { Switch } from "@/components/ui/switch";
 import { estadoExpedicao } from "@/lib/romaneio-status";
 import { calcM3Cilindrico, ehCilindrica } from "@/lib/volume-cilindrico";
 import { contarPacotesProntos } from "@/lib/romaneio-contagem";
+import { lerValorMonetario, obterAcertoRomaneio } from "@/lib/romaneio-acerto";
 import { descricaoProdutoEtiqueta } from "@/lib/nota-produto";
 import {
   filtrarPorData,
@@ -228,6 +229,7 @@ function ExpedicaoPage() {
   const descricaoEtiqueta = itemEtiqueta
     ? descricaoProdutoEtiqueta(itemEtiqueta, ehCilindrica(qr?.tipo_carga ?? ""))
     : "";
+  const acertoQr = qr ? obterAcertoRomaneio(qr) : null;
 
   const abrirPdf = async (p: Pacote, imprimir = false, indiceProduto?: number) => {
     try {
@@ -704,6 +706,16 @@ function ExpedicaoPage() {
                       Number(itemEtiqueta?.valor_total ?? qr.valor_previsto ?? qr.valor_total ?? 0),
                     ),
                   },
+                  ...(acertoQr ? [
+                    {
+                      label: "Crédito debitado",
+                      value: `- ${moeda(acertoQr.creditoDebitado)}`,
+                    },
+                    {
+                      label: "Preço final",
+                      value: moeda(acertoQr.precoFinal),
+                    },
+                  ] : []),
                   {
                     label: "Pagamento",
                     value:
@@ -805,6 +817,16 @@ function RomaneioForm({
       : pacote?.situacao_pagamento === "permuta"
         ? "permuta"
         : "pendente",
+  );
+
+  const [exibirAcerto, setExibirAcerto] = useState(
+    pacote?.exibir_acerto_financeiro ?? false,
+  );
+  const [precoFinal, setPrecoFinal] = useState(
+    pacote?.preco_final == null ? "" : String(pacote.preco_final).replace(".", ","),
+  );
+  const [creditoDebitado, setCreditoDebitado] = useState(
+    pacote?.credito_debitado == null ? "" : String(pacote.credito_debitado).replace(".", ","),
   );
 
   const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
@@ -931,6 +953,8 @@ function RomaneioForm({
     (tipo === "cavaco" || tipo === "po_serra")
       ? num(quantidadeCavaco) * num(precoCavaco)
       : calculados.reduce((s, i) => s + i.valor, 0);
+  const valorPrecoFinal = lerValorMonetario(precoFinal);
+  const valorCreditoDebitado = lerValorMonetario(creditoDebitado);
 
   const atualizaItem = (
     index: number,
@@ -1001,6 +1025,19 @@ function RomaneioForm({
       }
     }
 
+    if (exibirAcerto && !precoFinal.trim()) {
+      return toast.error("Informe o preço final ou desative o acerto do romaneio");
+    }
+
+    if (exibirAcerto && (
+      !Number.isFinite(valorPrecoFinal) ||
+      !Number.isFinite(valorCreditoDebitado) ||
+      valorPrecoFinal < 0 ||
+      valorCreditoDebitado < 0
+    )) {
+      return toast.error("Informe valores válidos e não negativos para o preço final e o crédito");
+    }
+
     setSaving(true);
 
     try {
@@ -1067,6 +1104,9 @@ function RomaneioForm({
 
         valor_total: Number(totalValor.toFixed(2)),
         valor_previsto: Number(totalValor.toFixed(2)),
+        exibir_acerto_financeiro: exibirAcerto,
+        preco_final: exibirAcerto ? Number(valorPrecoFinal.toFixed(2)) : null,
+        credito_debitado: exibirAcerto ? Number(valorCreditoDebitado.toFixed(2)) : null,
 
         forma_pagamento: formaPagamento,
         situacao_pagamento: situacaoPagamento,
@@ -1557,6 +1597,50 @@ function RomaneioForm({
             <option value="pago">Pago</option>
             <option value="permuta">Permuta (troca)</option>
           </select>
+        </div>
+
+        <div className="sm:col-span-2 space-y-4 rounded-lg border border-border bg-muted/20 p-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-1">
+              <Label htmlFor="romaneio-exibir-acerto">Mostrar preço final e crédito no romaneio</Label>
+              <p className="text-xs text-muted-foreground">
+                Opcional. Sem ativar, a nota e o QR continuam exatamente como antes.
+              </p>
+            </div>
+            <Switch
+              id="romaneio-exibir-acerto"
+              checked={exibirAcerto}
+              onCheckedChange={setExibirAcerto}
+            />
+          </div>
+
+          {exibirAcerto && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="romaneio-credito-debitado">Crédito debitado do cliente (R$)</Label>
+                <Input
+                  id="romaneio-credito-debitado"
+                  inputMode="decimal"
+                  value={creditoDebitado}
+                  onChange={(e) => setCreditoDebitado(e.target.value)}
+                  placeholder="0,00"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="romaneio-preco-final">Preço final após o crédito (R$)</Label>
+                <Input
+                  id="romaneio-preco-final"
+                  inputMode="decimal"
+                  value={precoFinal}
+                  onChange={(e) => setPrecoFinal(e.target.value)}
+                  placeholder="0,00"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                O valor original da carga continua guardado. Digite o preço final já com o crédito descontado.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="sm:col-span-2 space-y-1.5">
