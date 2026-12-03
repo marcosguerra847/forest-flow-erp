@@ -44,6 +44,8 @@ import {
 } from "@/lib/romaneio-acerto";
 import { descricaoProdutoEtiqueta } from "@/lib/nota-produto";
 import {
+  clientesDosRomaneios,
+  filtrarPorCliente,
   filtrarPorData,
   periodo,
   type CampoDataRomaneio,
@@ -169,6 +171,7 @@ function ExpedicaoPage() {
   const [de, setDe] = useState("");
   const [ate, setAte] = useState("");
   const [produtoFiltro, setProdutoFiltro] = useState("");
+  const [clienteFiltro, setClienteFiltro] = useState("");
   const [produtosEtiqueta, setProdutosEtiqueta] = useState<ItemRomaneioNota[]>([]);
   const [produtoEtiqueta, setProdutoEtiqueta] = useState("todos");
   const [carregandoEtiqueta, setCarregandoEtiqueta] = useState(false);
@@ -192,6 +195,8 @@ function ExpedicaoPage() {
     new Set(rows.map((r) => r.descricao?.trim()).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b, "pt-BR")) as string[];
 
+  const clientes = clientesDosRomaneios(rows);
+
   useEffect(() => {
     if (!romaneio || isLoading) return;
     const encontrado = rows.find(r => r.id === romaneio);
@@ -201,8 +206,11 @@ function ExpedicaoPage() {
     void navigate({ search: {}, replace: true });
   }, [romaneio, rows, isLoading, navigate]);
 
-  const filtrados = filtrarPorData(rows, { campo: campoData, de, ate }).filter(
-    (r) => !produtoFiltro || r.descricao?.trim() === produtoFiltro,
+  const filtrados = filtrarPorCliente(
+    filtrarPorData(rows, { campo: campoData, de, ate }).filter(
+      (r) => !produtoFiltro || r.descricao?.trim() === produtoFiltro,
+    ),
+    clienteFiltro,
   );
   const prontos = filtrados.filter((r) => r.status === "pronto");
   const exp = filtrados.filter((r) => r.status !== "pronto");
@@ -367,6 +375,25 @@ function ExpedicaoPage() {
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-[11px] uppercase tracking-widest text-muted-foreground">
+            Cliente
+          </Label>
+          <Input
+            list="clientes-romaneio"
+            autoComplete="off"
+            placeholder="Pesquisar cliente"
+            className="h-9 w-[220px]"
+            value={clienteFiltro}
+            onChange={(e) => setClienteFiltro(e.target.value)}
+          />
+          <datalist id="clientes-romaneio">
+            {clientes.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 pb-1">

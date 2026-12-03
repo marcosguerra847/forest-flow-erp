@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  clientesDosRomaneios,
   dataRomaneio,
+  filtrarPorCliente,
   filtrarPorData,
   periodo,
 } from "./romaneio-filtro.ts";
@@ -77,4 +79,38 @@ test("quick periods are inclusive calendar days", () => {
   assert.deepEqual(periodo("7dias", agora), { de: "2026-10-16", ate: "2026-10-22" });
   assert.deepEqual(periodo("mes", agora), { de: "2026-10-01", ate: "2026-10-22" });
   assert.deepEqual(periodo("tudo", agora), { de: "", ate: "" });
+});
+
+const comClientes = [
+  { codigo: "PX-1", cliente_nome: "José da Silva" },
+  { codigo: "PX-2", cliente_nome: "MARIA  DA SILVA" },
+  { codigo: "PX-3", cliente_nome: "Madeireira Sul" },
+  { codigo: "PX-4", cliente_nome: null },
+];
+
+test("client filter ignores accents, capital letters and extra spaces", () => {
+  assert.deepEqual(
+    filtrarPorCliente(comClientes, "jose da  silva").map((x) => x.codigo),
+    ["PX-1"],
+  );
+  assert.deepEqual(
+    filtrarPorCliente(comClientes, "SILVA").map((x) => x.codigo),
+    ["PX-1", "PX-2"],
+  );
+});
+
+test("client filter with nothing typed keeps every romaneio", () => {
+  assert.equal(filtrarPorCliente(comClientes, "   ").length, 4);
+});
+
+test("client filter on a name nobody has returns empty, not everything", () => {
+  assert.deepEqual(filtrarPorCliente(comClientes, "Oliveira"), []);
+});
+
+test("suggestions list has each client once, without the blanks", () => {
+  assert.deepEqual(clientesDosRomaneios(comClientes), [
+    "José da Silva",
+    "Madeireira Sul",
+    "MARIA  DA SILVA",
+  ]);
 });

@@ -60,7 +60,6 @@ export type PresetDataRomaneio =
   | "30dias"
   | "mes"
   | "tudo";
-
 /** Período rápido em yyyy-mm-dd, relativo a "agora". */
 export function periodo(
   preset: PresetDataRomaneio,
@@ -79,4 +78,40 @@ export function periodo(
   const inicio = new Date(agora);
   inicio.setDate(inicio.getDate() - (preset === "7dias" ? 6 : 29));
   return { de: isoLocal(inicio), ate: hoje };
+}
+
+type RomaneioComCliente = {
+  cliente_nome?: string | null;
+};
+
+/** Minúsculas, sem acentos e com espaços junta: "JOSE DA SILVA" e "José da  Silva" viram iguais. */
+export function normalizarTexto(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Mantém só os romaneios cujo nome do cliente contém o que foi digitado. Vazio, mostra todos. */
+export function filtrarPorCliente<T extends RomaneioComCliente>(
+  rows: T[],
+  termo: string,
+): T[] {
+  const busca = normalizarTexto(termo);
+  if (!busca) return rows;
+
+  return rows.filter((r) => normalizarTexto(r.cliente_nome ?? "").includes(busca));
+}
+
+/** Nomes de clientes já usados nos romaneios, sem repetição e em ordem, para a lista de sugestões. */
+export function clientesDosRomaneios(rows: RomaneioComCliente[]): string[] {
+  return Array.from(
+    new Set(
+      rows
+        .map((r) => (r.cliente_nome ?? "").trim())
+        .filter((nome) => nome.length > 0),
+    ),
+  ).sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
