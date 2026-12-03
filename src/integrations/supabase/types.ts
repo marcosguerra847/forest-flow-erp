@@ -1104,6 +1104,7 @@ export type Database = {
           observacoes: string | null
           operador_nome: string | null
           pecas_por_pacote: number | null
+          pedido_id: string | null
           placa_caminhao: string | null
           preco_final: number | null
           produto_acabado_id: string | null
@@ -1143,6 +1144,7 @@ export type Database = {
           observacoes?: string | null
           operador_nome?: string | null
           pecas_por_pacote?: number | null
+          pedido_id?: string | null
           placa_caminhao?: string | null
           preco_final?: number | null
           produto_acabado_id?: string | null
@@ -1181,6 +1183,7 @@ export type Database = {
           observacoes?: string | null
           operador_nome?: string | null
           pecas_por_pacote?: number | null
+          pedido_id?: string | null
           placa_caminhao?: string | null
           preco_final?: number | null
           produto_acabado_id?: string | null
@@ -1202,6 +1205,13 @@ export type Database = {
           volume_m3?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "pacotes_expedicao_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "pacotes_expedicao_produto_acabado_id_fkey"
             columns: ["produto_acabado_id"]
@@ -1646,6 +1656,13 @@ export type Database = {
     }
     Functions: {
       emitir_acesso_qr: { Args: { _codigo: string }; Returns: string }
+      gerar_romaneio_pedido: {
+        Args: { _pedido_id: string }
+        Returns: {
+          codigo: string
+          id: string
+        }[]
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]

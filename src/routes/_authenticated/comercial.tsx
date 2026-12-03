@@ -1,5 +1,5 @@
 import { farmPageHead } from "@/lib/page-head";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Users, ShoppingCart, DollarSign, FileText, Plus, Pencil, Trash2, Download, Printer } from "lucide-react";
+import { Users, ShoppingCart, DollarSign, FileText, Plus, Pencil, Trash2, Download, Printer, PackagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { PedidoForm, type PedidoVenda as Pedido, statusPedido } from "@/components/PedidoForm";
 
@@ -30,11 +30,29 @@ export const Route = createFileRoute("/_authenticated/comercial")({
 
 function ComercialPage() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [openCliente, setOpenCliente] = useState(false);
   const [editCli, setEditCli] = useState<Cliente | null>(null);
   const [openPedido, setOpenPedido] = useState(false);
   const [editPed, setEditPed] = useState<Pedido | null>(null);
   const [gerandoPdf, setGerandoPdf] = useState<string | null>(null);
+  const [pedidoRomaneio, setPedidoRomaneio] = useState<Pedido | null>(null);
+  const gerarRomaneio = useMutation({
+    mutationFn: async (pedido: Pedido) => {
+      const { data, error } = await supabase.rpc("gerar_romaneio_pedido", { _pedido_id: pedido.id });
+      if (error) throw error;
+      const romaneio = data?.[0];
+      if (!romaneio) throw new Error("Não foi possível localizar o romaneio criado.");
+      return romaneio;
+    },
+    onSuccess: async (romaneio) => {
+      setPedidoRomaneio(null);
+      await qc.invalidateQueries({ queryKey: ["pacotes"] });
+      toast.success(`Romaneio ${romaneio.codigo} cadastrado na Expedição`);
+      void navigate({ to: "/expedicao", search: { romaneio: romaneio.id } });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const { data: clientes = [] } = useQuery({
     queryKey: ["clientes"],
@@ -145,6 +163,7 @@ function ComercialPage() {
               { key: "acoes", label: "", render: (r) => (
                 <div className="flex justify-end gap-1">
                   <Button size="icon" variant="ghost" title="Ver / editar pedido" onClick={() => { setEditPed(r); setOpenPedido(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
+                  <Button size="sm" variant="outline" title="Gerar romaneio deste pedido" aria-label={`Gerar romaneio do pedido ${r.codigo}`} disabled={gerarRomaneio.isPending} onClick={() => setPedidoRomaneio(r)}><PackagePlus className="mr-1 h-3.5 w-3.5" />Romaneio</Button>
                   <Button size="icon" variant="ghost" title="Baixar PDF do pedido" aria-label={`Baixar PDF do pedido ${r.codigo}`} disabled={gerandoPdf !== null} onClick={() => emitirPedido(r)}><Download className="h-3.5 w-3.5" /></Button>
                   <Button size="icon" variant="ghost" title="Imprimir pedido" aria-label={`Imprimir pedido ${r.codigo}`} disabled={gerandoPdf !== null} onClick={() => emitirPedido(r, true)}><Printer className="h-3.5 w-3.5" /></Button>
                   <Button size="icon" variant="ghost" onClick={() => { if (confirm(`Excluir pedido ${r.codigo}?`)) delPedido.mutate(r.id); }}><Trash2 className="h-3.5 w-3.5" /></Button>
@@ -182,6 +201,21 @@ function ComercialPage() {
           />
         )}
       </section>
+      <Dialog open={pedidoRomaneio !== null} onOpenChange={(o) => { if (!o && !gerarRomaneio.isPending) setPedidoRomaneio(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Gerar romaneio do pedido {pedidoRomaneio?.codigo}</DialogTitle></DialogHeader>
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            <dt className="text-muted-foreground">Cliente</dt><dd>{pedidoRomaneio?.clientes?.nome}</dd>
+            <dt className="text-muted-foreground">Produtos</dt><dd>{pedidoRomaneio?.descricao || "—"}</dd>
+            <dt className="text-muted-foreground">Volume</dt><dd>{Number(pedidoRomaneio?.volume_m3 ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 6 })} m³</dd>
+            <dt className="text-muted-foreground">Situação inicial</dt><dd>Não expedido</dd>
+          </dl>
+          <DialogFooter>
+            <Button variant="outline" disabled={gerarRomaneio.isPending} onClick={() => setPedidoRomaneio(null)}>Cancelar</Button>
+            <Button disabled={gerarRomaneio.isPending} onClick={() => { if (pedidoRomaneio) gerarRomaneio.mutate(pedidoRomaneio); }}><PackagePlus className="mr-2 h-4 w-4" />{gerarRomaneio.isPending ? "Gerando..." : "Gerar romaneio"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

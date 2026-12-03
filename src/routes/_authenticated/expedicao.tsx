@@ -111,6 +111,8 @@ const dataLocalISO = () => {
 };
 
 export const Route = createFileRoute("/_authenticated/expedicao")({
+  validateSearch: (search: Record<string, unknown>): { romaneio?: string } =>
+    typeof search["romaneio"] === "string" ? { romaneio: search["romaneio"] } : {},
   head: () => ({
     meta: [
       { title: "Expedição · Fazenda Bela Vista" },
@@ -157,6 +159,8 @@ async function pacoteComItens(p: Pacote): Promise<Pacote> {
 
 function ExpedicaoPage() {
   const qc = useQueryClient();
+  const { romaneio } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [open, setOpen] = useState(false);
   const [qr, setQr] = useState<Pacote | null>(null);
   const [editing, setEditing] = useState<Pacote | null>(null);
@@ -187,6 +191,15 @@ function ExpedicaoPage() {
   const produtos = Array.from(
     new Set(rows.map((r) => r.descricao?.trim()).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b, "pt-BR")) as string[];
+
+  useEffect(() => {
+    if (!romaneio || isLoading) return;
+    const encontrado = rows.find(r => r.id === romaneio);
+    if (encontrado) {
+      setEditing(encontrado);
+    }
+    void navigate({ search: {}, replace: true });
+  }, [romaneio, rows, isLoading, navigate]);
 
   const filtrados = filtrarPorData(rows, { campo: campoData, de, ate }).filter(
     (r) => !produtoFiltro || r.descricao?.trim() === produtoFiltro,

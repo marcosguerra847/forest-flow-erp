@@ -1,4 +1,5 @@
 # Tasks
+- [x] Criar romaneio completo a partir de um pedido cadastrado, sem duplicar, e verificar sua abertura na Expedição.
 - [x] Gerar PDF e imprimir pedidos com dados da fazenda, cliente, produtos e pagamento, mantendo a edição e verificando o fluxo.
 - [x] Add circular volume, average per log and source plot to Lotes do Pátio.
 - [x] Add manifest-style products, automatic totals and saved tracking to Clientes e pedidos.

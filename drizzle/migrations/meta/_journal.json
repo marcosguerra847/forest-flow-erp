@@ -64,6 +64,13 @@
       "when": 1796153135309,
       "tag": "0008_acerto_financeiro_opcional_romaneio",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796298637602,
+      "tag": "0009_pedido_para_romaneio",
+      "breakpoints": true
     }
   ]
 }
