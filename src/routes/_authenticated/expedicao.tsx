@@ -37,6 +37,7 @@ import { Switch } from "@/components/ui/switch";
 import { estadoExpedicao } from "@/lib/romaneio-status";
 import { calcM3Cilindrico, ehCilindrica } from "@/lib/volume-cilindrico";
 import { contarPacotesProntos } from "@/lib/romaneio-contagem";
+import { decidirCodigoRomaneio } from "@/lib/romaneio-codigo";
 import {
   calcularPrecoFinalComCredito,
   lerValorMonetario,
@@ -818,7 +819,7 @@ function RomaneioForm({
   const [tipo, setTipo] = useState(pacote?.tipo_carga ?? "madeira");
   const [expedido, setExpedido] = useState(pacote?.status === "expedido");
   const [cliente, setCliente] = useState(pacote?.cliente_nome ?? "");
-  const [codigoManual, setCodigoManual] = useState("");
+  const [codigoManual, setCodigoManual] = useState(pacote?.codigo ?? "");
   const [focoCliente, setFocoCliente] = useState(false);
   const [observacoes, setObservacoes] = useState(pacote?.observacoes ?? "");
 
@@ -1164,11 +1165,36 @@ function RomaneioForm({
       }, new Date().toISOString(), pacote));
 
       let saved: Pacote;
+      const decisao = decidirCodigoRomaneio(pacote?.codigo, codigoManual, !pacote);
+      let codigoFinal: string | null = null;
+
+      if (decisao.acao === "gerar") {
+        const { data: gerado, error: codeError } = await supabase.rpc(
+          "proximo_codigo" as never,
+          { _prefixo: "PX" } as never,
+        );
+        if (codeError) throw codeError;
+        codigoFinal = gerado as string;
+      } else if (decisao.acao === "definir") {
+        const busca = supabase
+          .from("pacotes_expedicao" as never)
+          .select("id")
+          .eq("codigo", decisao.codigo);
+        const { data: existe } = await (pacote
+          ? busca.neq("id", pacote.id)
+          : busca
+        ).maybeSingle();
+        if (existe) {
+          throw new Error(`Já existe um romaneio com o número ${decisao.codigo}`);
+        }
+        codigoFinal = decisao.codigo;
+      }
 
       if (pacote) {
+        const payload = codigoFinal ? { ...base, codigo: codigoFinal } : base;
         const { data, error } = await supabase
           .from("pacotes_expedicao" as never)
-          .update(base as never)
+          .update(payload as never)
           .eq("id", pacote.id)
           .select()
           .single();
@@ -1177,27 +1203,9 @@ function RomaneioForm({
 
         saved = data as unknown as Pacote;
       } else {
-        const manual = codigoManual.trim();
-        let codigo: unknown = manual;
-        if (!manual) {
-          const { data: gerado, error: codeError } = await supabase.rpc(
-            "proximo_codigo" as never,
-            { _prefixo: "PX" } as never,
-          );
-          if (codeError) throw codeError;
-          codigo = gerado;
-        } else {
-          const { data: existe } = await supabase
-            .from("pacotes_expedicao" as never)
-            .select("id")
-            .eq("codigo", manual)
-            .maybeSingle();
-          if (existe) throw new Error(`Já existe um romaneio com o número ${manual}`);
-        }
-
         const { data, error } = await supabase
           .from("pacotes_expedicao" as never)
-          .insert({ ...base, codigo } as never)
+          .insert({ ...base, codigo: codigoFinal } as never)
           .select()
           .single();
 
@@ -1275,17 +1283,21 @@ function RomaneioForm({
           <Label htmlFor="romaneio-expedido">{expedido ? "Expedido" : "Não expedido"}</Label>
           <Switch id="romaneio-expedido" checked={expedido} onCheckedChange={setExpedido} />
         </div>
-        {!pacote && (
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="romaneio-numero">Número do romaneio (opcional)</Label>
-            <Input
-              id="romaneio-numero"
-              value={codigoManual}
-              onChange={(e) => setCodigoManual(e.target.value)}
-              placeholder="Deixe em branco para gerar automaticamente (PX-...)"
-            />
-          </div>
-        )}
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="romaneio-numero">
+            {pacote ? "Número do romaneio" : "Número do romaneio (opcional)"}
+          </Label>
+          <Input
+            id="romaneio-numero"
+            value={codigoManual}
+            onChange={(e) => setCodigoManual(e.target.value)}
+            placeholder={
+              pacote
+                ? "Mantenha o número atual ou digite outro"
+                : "Deixe em branco para gerar automaticamente (PX-...)"
+            }
+          />
+        </div>
         <div className="space-y-1.5">
           <Label>Tipo de carga</Label>
           <select

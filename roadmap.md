@@ -26,3 +26,4 @@
 - [x] Manter as medidas do romaneio em metros, preservando o zero final (0,10 m) na nota, etiqueta e QR, sem alterar os cálculos.
 - [x] Adicionar preço final e crédito debitado opcionais a todos os romaneios, sem mudar os romaneios que não ativarem a opção.
 - [x] Informar somente o crédito do cliente no romaneio e calcular o preço final automaticamente.
+- [x] Permitir editar o número de romaneios já existentes, mantendo o atual quando o campo fica em branco e recusando número repetido.
